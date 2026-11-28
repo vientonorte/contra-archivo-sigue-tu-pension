@@ -166,11 +166,22 @@
     {
       "id": "h-2026-0511",
       "fecha": "2026-11-05",
-      "hecho": "Vence el plazo de 210 días de la Res. Ex. 549. La SP informa a la Cámara (sesión del 17-11) una pérdida del sistema al 05-11 de 6.993 (realizada) + 3.803 (valoración) = 10.796 US$ MM.",
+      "hecho": "Vence el plazo de 210 días de la Res. Ex. 549. La SP informa a la Cámara (sesión del 17-11) una pérdida del sistema al 05-11 de 6.993 (realizada) + 3.803 (valoración) = 10.796 US$ MM. La prensa redondea la parte realizada en US$ 7.000 MM; la cifra de la SP es 6.993.",
       "cat": "cifra",
       "ref": {
         "id": "sis-20261105-total"
-      }
+      },
+      "refs": [
+        {
+          "id": "sis-20261105-realizada"
+        },
+        {
+          "id": "lt-20261117-titular"
+        },
+        {
+          "id": "sol-reel-20261120"
+        }
+      ]
     },
     {
       "id": "h-2026-camara17",

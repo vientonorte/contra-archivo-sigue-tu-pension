@@ -77,6 +77,12 @@ V.p1=()=>{const ext=bancosAfp('ext');
  </div></div>`};
 V._oldp2=()=>{const nac=bancosAfp('nac');const s30=D.bancos_0930;
  return `<p class="lead">Al otro lado de cada swap hay un banco. «A favor del banco» no es lo mismo que «ganancia del banco»: suele cubrirse con otra operación [I].</p>
+ <div class="tarjeta"><h2>¿Quién estuvo al otro lado?</h2>
+ <p>Swaps de tasas de los fondos («operación cuestionada»), valorización por contraparte, sistema, 30-09-2026:</p>
+ <p>Bancos extranjeros: ${C({id:'cnn-20260930-ext-total'})} · Bancos nacionales: ${C({id:'cnn-20260930-nac-total'})}</p>
+ <p>Pérdida ya realizada al 05-11-2026, según la SP: ${C({id:'sis-20261105-realizada'})}. La prensa la redondea en US$ 7.000 MM ${H('lt-20261117-titular')}.</p>
+ <p class="nota-i">Lectura de Fundación SOL [I]: esos US$ 7.000 MM se pagaron a bancos nacionales e internacionales como garantías y llamados de margen, y los bancos los «ganaron» ${H('sol-reel-20261120')}. Es una interpretación, no un dato: un llamado de margen es una garantía, y el resultado de cada banco depende de cómo cerró cada contrato.</p>
+ <p>Monto pagado a cada banco: ${C({nd:true,id:'monto-por-banco'})}</p></div>
  <h2>Bancos nacionales · ${esc(afpNombre())} · 30-06-2026</h2>${tablaBancos(nac,'Swaps nacionales de tasas por contraparte, 30-06-2026')}
  <div class="solo-datos"><h2>Sistema por banco · 30-09-2026</h2><p>Sin desglose por AFP. Datos SP publicados por prensa.</p>
  ${tablaBancos(s30.ext.map(x=>({b:x.banco,r:x.v})),'Swaps extranjeros de tasas con garantías bilaterales, sistema, 30-09-2026')}

@@ -5698,5 +5698,41 @@
     "grado": "[D-sec.]",
     "estado": "ok",
     "verificacion": "fuente de prensa que cita la norma; el texto BCN de la Ley 19.031 no se reabrió el 26-11"
+  },
+  "sol-reel-20261120": {
+    "id": "sol-reel-20261120",
+    "cifra": "7000",
+    "unidad": "US$ MM",
+    "descripcion": "Pérdida «efectiva» de los fondos al 05-11-2026, cifra redondeada que cita Fundación SOL a partir de lo informado por la SP. Que los bancos contraparte «ganaron» ese monto es lectura de Fundación SOL [I], sin desglose por banco.",
+    "fecha": "2026-11-20",
+    "fuente": "Fundación SOL, reel de Instagram (20-11-2026), recorte de «La Voz de los Que Sobran» del 18-11-2026, con Marco Kremerman, investigador de Fundación SOL",
+    "url": "https://www.instagram.com/reel/Df-Ha24RvS0/",
+    "grado": "[D-sec.]",
+    "estado": "ok",
+    "verificacion": "Video bajado y transcrito el 26-11-2026. Coincide, con redondeo, con la parte realizada informada por la SP: 6.993 US$ MM (sis-20261105-realizada)."
+  },
+  "lt-20261117-titular": {
+    "id": "lt-20261117-titular",
+    "cifra": "7000",
+    "unidad": "US$ MM",
+    "descripcion": "Titular de prensa: «Regulador cifra en US$7 mil millones las pérdidas de las AFP a noviembre por cierre de contratos de derivados». Solo se registra el titular y la bajada.",
+    "fecha": "2026-11-17",
+    "fuente": "La Tercera, sección Pulso, 17-11-2026 (titular y bajada; cuerpo con muro de pago)",
+    "url": "https://www.latercera.com/pulso/noticia/regulador-cifra-en-us7-mil-millones-las-perdidas-de-las-afp-a-noviembre-por-cierre-de-contratos-de-derivados/",
+    "grado": "[D-sec.]",
+    "estado": "ok",
+    "verificacion": "Titular y bajada leídos en la captura del reel de Fundación SOL (26-11-2026). El cuerpo no se cotejó. La fecha visible en la captura es 17-11-2026; otros índices la fechan el 18-11."
+  },
+  "monto-por-banco": {
+    "id": "monto-por-banco",
+    "cifra": "",
+    "unidad": "US$ MM",
+    "descripcion": "Monto que cada banco contraparte recibió por garantías, llamados de margen o cierre de swaps de los fondos.",
+    "fecha": "",
+    "fuente": "NO DATO",
+    "url": "",
+    "grado": "NO DATO",
+    "estado": "nodato",
+    "verificacion": "No hay una fuente pública que desglose por banco los pagos de los fondos por estos swaps (revisado 28-11-2026). La valorización por contraparte no equivale a la ganancia de cada banco."
   }
 }
