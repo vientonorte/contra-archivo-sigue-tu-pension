@@ -151,3 +151,13 @@ dl{grid-template-columns:minmax(80px,auto) 1fr}
 @media (prefers-reduced-motion:reduce){.anim{transition:none}html{scroll-behavior:auto}}
 /* modo de alto contraste del sistema */
 @media (forced-colors:active){.cifra{border:2px solid CanvasText}.g-I{border-style:dotted}.g-ND{border-style:dashed}}
+
+/* ===== v1.3 fix QA W11 ===== */
+/* 2.4.11: la cabecera solo es sticky en pantallas amplias; el foco no queda bajo ella */
+html{scroll-padding-top:var(--cab-h,180px)}
+@media (max-height:700px),(max-width:640px){.cab{position:static}html{scroll-padding-top:12px}}
+/* diagramas: scroll propio y texto SVG de 12 px o más en pantallas chicas */
+.sankey-wrap{overflow-x:auto;max-width:100%;position:relative}
+.svg-red{min-width:640px}
+@media (max-width:640px){.svg-red{min-width:880px}.sankey-wrap svg{min-width:500px}}
+h1[tabindex="-1"]:focus{outline:none}h1[tabindex="-1"]:focus-visible{outline:3px solid var(--focus)}

@@ -8,7 +8,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fdate=s=>{if(!s)return 'NO DATO';const p=s.split('-');return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:(p.length===2?`${p[1]}-${p[0]}`:s)};
 function num(r){return r&&!r.nd&&F[r.id]&&F[r.id].cifra!==''?parseFloat(F[r.id].cifra):null}
 function fmt(id){const f=F[id];const v=parseFloat(f.cifra);const dec=(f.cifra.split('.')[1]||'').length;return v.toLocaleString('es-CL',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
-const gtxt=g=>g==='[D]'?'documento público [D]':g==='[D-sec.]'?'vía prensa o agregador [D-sec.]':(g||'').startsWith('[I')?'inferencia o cálculo [I]':'NO DATO';
+const gtxt=g=>g==='[D]'?'documento público':g==='[D-sec.]'?'vía prensa o agregador':(g||'').startsWith('[I')?'inferencia o cálculo':'sin dato';
 function gcls(g){return g==='[D]'?'g-D':g==='[D-sec.]'?'g-Dsec':(g||'').startsWith('[I')?'g-I':'g-ND'}
 /* Cifra con nota al pie: el número abre el panel de fuente */
 function C(r,o={}){
@@ -20,7 +20,7 @@ function C(r,o={}){
   return `<span class="cifra ${gcls(f.grado)} ${o.big?'grande':''}">${o.pre||''}${fmt(r.id)}${u}<span class="sr"> (grado: ${gtxt(f.grado)})</span><button class="nota" data-n="${n-1}" aria-label="Fuente de la cifra, nota ${n}">${n}</button></span>`;
 }
 /* Hecho sin número (norma, causa, vínculo): marca ✓ con el borde de su grado y nota al pie */
-function H(id){const f=F[id];if(!f||f.estado!=='ok')return C({id,nd:true});const n=notas.push({id});return `<span class="cifra ${gcls(f.grado)}" title="${esc(f.grado)}">✓<span class="sr"> hecho con fuente (grado: ${gtxt(f.grado)})</span><button class="nota" data-n="${n-1}" aria-label="Fuente del hecho, nota ${n}">${n}</button></span>`}
+function H(id){const f=F[id];if(!f||f.estado!=='ok')return C({id,nd:true});const n=notas.push({id});return `<span class="cifra ${gcls(f.grado)}">✓<span class="sr"> hecho con fuente (grado: ${gtxt(f.grado)})</span><button class="nota" data-n="${n-1}" aria-label="Fuente del hecho, nota ${n}">${n}</button></span>`}
 function lineaFuente(){
   const src=[...new Set(notas.filter(x=>!x.nd).map(x=>F[x.id].fuente.split(';')[0].split(',').slice(0,2).join(',')))];
   const nd=notas.filter(x=>x.nd).length;
@@ -60,7 +60,7 @@ function sankey(list){
     g+=`<path d="M70 ${y0} C190 ${y0},190 ${yR},250 ${yR} L250 ${yR+h} C190 ${yR+h},190 ${y0+h},70 ${y0+h}Z" fill="${col}" fill-opacity="${v<0?.55:.35}"/><rect x="250" y="${yR}" width="4" height="${h}" fill="${col}"/>`;
     g+=`<text x="260" y="${yR+Math.max(h,12)/2+4}" font-size="10.5" fill="#2a2a33">${esc(nombreBanco(x.b))}</text>`;y0+=h;yR+=Math.max(h,14)+4;});
   const H=Math.max(yR,y0)+10;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Diagrama de flujo: del fondo a cada banco contraparte. El ancho de cada banda es proporcional al valor absoluto de la valorización. La tabla tiene las mismas cifras."><rect x="56" y="10" width="14" height="${y0-10}" fill="#ffd23f"/><text x="4" y="${(y0+10)/2}" font-size="11" fill="#111">Fondos</text>${g}</svg>
+  return `<div class="sankey-wrap"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Diagrama de flujo: del fondo a cada banco contraparte. El ancho de cada banda es proporcional al valor absoluto de la valorización. La tabla tiene las mismas cifras."><rect x="56" y="10" width="14" height="${y0-10}" fill="#ffd23f"/><text x="4" y="${(y0+10)/2}" font-size="11" fill="#111">Fondos</text>${g}</svg></div>
   <div class="leyenda"><span><i style="background:#111;opacity:.55"></i>en contra del fondo (a favor del banco)</span><span><i style="background:#9a9aa6;opacity:.35"></i>a favor del fondo</span></div>`;
 }
 function tablaBancos(list,cap){return `<table><caption>${esc(cap)}</caption><thead><tr><th scope="col">Contraparte</th><th scope="col" class="num">US$ MM</th></tr></thead><tbody>${list.map(x=>`<tr><th scope="row">${esc(nombreBanco(x.b))}</th><td class="num">${C(x.r,{u:''})}</td></tr>`).join('')}</tbody></table>`}
@@ -107,7 +107,7 @@ function red(){
     else{d=`M${a[0]} ${a[1]+14} C${(a[0]+b[0]+Wn)/2} ${a[1]+14},${(a[0]+b[0]+Wn)/2} ${b[1]+14},${b[0]+Wn} ${b[1]+14}`}
     return `<path d="${d}" fill="none" stroke="${e.tipo==='fondos'?'#c9a400':e.tipo==='historico'?'#7a7a86':'#111'}" stroke-width="${on(e)?2.5:1}" stroke-dasharray="${e.tipo==='historico'?'2 4':dash}" opacity="${on(e)?1:.25}"/>`}).join('');
   g+=R.nodos.map(n=>{const[x,y]=ys[n.id];const hi=n.id===sel;return `<g><rect x="${x}" y="${y}" width="${Wn}" height="28" rx="8" fill="${hi?'#ffd23f':n.tipo==='fondos'?'#fff1b8':'#fff'}" stroke="#111" stroke-width="${hi?2.5:1}"/><text x="${x+8}" y="${y+18}" font-size="11" fill="#111">${esc(n.nombre)}</text></g>`}).join('');
-  return `<div class="red-wrap"><svg viewBox="0 0 800 420" width="100%" style="min-width:640px" role="img" aria-label="Red de propiedad entre dueños, AFP, bancos y dueños de bancos. Solo instituciones. La tabla debajo tiene la misma información.">${g}<text x="10" y="26" font-size="12" font-weight="700">Dueños de AFP</text><text x="215" y="26" font-size="12" font-weight="700">AFP</text><text x="420" y="26" font-size="12" font-weight="700">Bancos contraparte</text><text x="625" y="26" font-size="12" font-weight="700">Dueños de bancos</text></svg></div>`;
+  return `<div class="red-wrap"><svg viewBox="0 0 800 420" width="100%" class="svg-red" role="img" aria-label="Red de propiedad entre dueños, AFP, bancos y dueños de bancos. Solo instituciones. La tabla debajo tiene la misma información.">${g}<text x="10" y="26" font-size="12" font-weight="700">Dueños de AFP</text><text x="215" y="26" font-size="12" font-weight="700">AFP</text><text x="420" y="26" font-size="12" font-weight="700">Bancos contraparte</text><text x="625" y="26" font-size="12" font-weight="700">Dueños de bancos</text></svg></div>`;
 }
 V._oldp3=()=>{const R=D.red;const nm=id=>R.nodos.find(n=>n.id===id).nombre;
  const vis=R.aristas.filter(e=>S.filtros.has(e.tipo)&&(S.afp==='nose'||e.de===S.afp||e.a===S.afp||e.tipo==='fondos'));
@@ -357,7 +357,7 @@ function calcularCuenta(){
 }
 
 /* ---------- motor ---------- */
-function leerURL(){const q=new URLSearchParams(location.search);['afp','fondo','nivel','rol'].forEach(k=>{if(q.get(k))S[k]=q.get(k)});const m=location.hash.match(/^#p(\d)/);S.paso=m?+m[1]:0}
+function leerURL(){const q=new URLSearchParams(location.search);['afp','fondo','nivel','rol'].forEach(k=>{if(q.get(k))S[k]=q.get(k)});const m=location.hash.match(/^#p(\d)$/);if(m)S.paso=+m[1]}
 function escribirURL(){const q=new URLSearchParams();['afp','fondo','nivel','rol'].forEach(k=>{if(S[k]&&S[k]!=='nose'&&!(k==='nivel'&&S[k]==='historia'))q.set(k,S[k])});history.replaceState(null,'','?'+q.toString()+'#p'+S.paso)}
 function leyendaGrados(){return `<aside class="leyenda-grados" aria-labelledby="lg-t"><h2 id="lg-t" class="lg-t">Cómo leer las cifras</h2><ul>
  <li><span class="cifra g-D">[D]</span> Documento público. Borde sólido grueso.</li>
@@ -370,13 +370,30 @@ function mejorarA11y(){
  const c=$('#contenido');
  $$('thead th:not([scope])',c).forEach(th=>th.setAttribute('scope','col'));
  $$('tbody th:not([scope])',c).forEach(th=>th.setAttribute('scope','row'));
- $$('table',c).forEach((t,i)=>{if(t.parentElement.classList.contains('tabla-scroll'))return;const w=document.createElement('div');w.className='tabla-scroll'+(t.classList.contains('solo-datos')?' solo-datos':'');w.tabIndex=0;w.setAttribute('role','region');const cap=t.querySelector('caption');w.setAttribute('aria-label','Tabla: '+(cap?cap.textContent.trim():'datos')+'. Se puede desplazar.');t.classList.remove('solo-datos');t.classList.remove('tabla-ria');t.parentNode.insertBefore(w,t);w.appendChild(t)});
- $$('.red-wrap',c).forEach(r=>{r.tabIndex=0;r.setAttribute('role','region');r.setAttribute('aria-label','Diagrama de propiedad. Se puede desplazar.')});
+ $$('table',c).forEach(t=>{if(t.parentElement.classList.contains('tabla-scroll'))return;const w=document.createElement('div');w.className='tabla-scroll'+(t.classList.contains('solo-datos')?' solo-datos':'');t.classList.remove('solo-datos');t.classList.remove('tabla-ria');t.parentNode.insertBefore(w,t);w.appendChild(t)});
+ /* grado común a toda una columna: se dice una vez en el encabezado, no en cada celda */
+ $$('table',c).forEach(t=>{const head=t.querySelectorAll('thead tr:last-child th');if(!head.length)return;
+  head.forEach((th,ci)=>{const cells=[...t.querySelectorAll('tbody tr')].map(tr=>tr.children[ci]).filter(Boolean);const srs=cells.map(td=>td.querySelector('.cifra > .sr'));
+   if(srs.length<2||srs.some(x=>!x))return;const txt=srs[0].textContent;if(srs.some(x=>x.textContent!==txt))return;
+   srs.forEach(x=>x.remove());const sp=document.createElement('span');sp.className='sr';const g=(txt.match(/grado: ([^)]+)/)||[])[1]||'';sp.textContent=` (grado de todas las cifras de la columna: ${g})`;th.appendChild(sp)})});
+ ajustarScroll();
 }
+/* Una zona con scroll solo es parada de teclado si de verdad desborda */
+let capN=0;
+function ajustarScroll(){
+ $$('#contenido .tabla-scroll, #contenido .red-wrap, #contenido .sankey-wrap').forEach(w=>{
+  const desborda=w.scrollWidth>w.clientWidth+1;
+  if(desborda){w.tabIndex=0;w.setAttribute('role','region');const cap=w.querySelector('caption');
+   if(cap){if(!cap.id)cap.id='cap-'+(++capN);w.setAttribute('aria-labelledby',cap.id);w.removeAttribute('aria-label')}
+   else w.setAttribute('aria-label',w.classList.contains('red-wrap')?'Diagrama de propiedad, desplazable':w.classList.contains('sankey-wrap')?'Diagrama hacia qué bancos, desplazable':'Tabla desplazable');}
+  else{w.removeAttribute('tabindex');w.removeAttribute('role');w.removeAttribute('aria-label');w.removeAttribute('aria-labelledby')}});
+}
+/* Alto real de la cabecera para scroll-padding-top (WCAG 2.4.11) */
+function medirCab(){const c=$('.cab');const st=getComputedStyle(c).position==='sticky';document.documentElement.style.setProperty('--cab-h',st?(c.offsetHeight+12)+'px':'12px')}
 function render(){
  notas=[];const [id,t]=PASOS[S.paso];document.body.dataset.nivel=S.nivel;
  $('#contenido').innerHTML=`<section class="paso anim" aria-labelledby="h-${id}"><div class="paso-n">Paso ${S.paso} de ${PASOS.length-1}</div><h1 id="h-${id}">${esc(t)}</h1>${V[id]()}${leyendaGrados()}${lineaFuente()}</section>`;
- mejorarA11y();
+ mejorarA11y();medirCab();
  $('#estado-afp').textContent=`${afpNombre()} · ${S.fondo==='nose'?'fondo: no sé':'Fondo '+S.fondo.toUpperCase()}`;
  $$('.nivel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nivel===S.nivel));
  if(S.anunciado!==S.paso){S.anunciado=S.paso;$('#anuncio').textContent=`Paso ${S.paso} de ${PASOS.length-1}: ${t}`;}
@@ -390,7 +407,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(b.dataset.nivel){S.nivel=b.dataset.nivel;render();return}
  if(b.dataset.ir){location.hash='#p'+b.dataset.ir;return}
  if(b.dataset.filtro){const k=b.dataset.filtro;S.filtros.has(k)?S.filtros.delete(k):S.filtros.add(k);rerender(`[data-filtro="${k}"]`);return}
- if(b.dataset.cat){const k=b.dataset.cat;S.cat.has(k)?S.cat.delete(k):S.cat.add(k);rerender(`[data-cat="${k}"]`);return}
+ if(b.dataset.cat){const k=b.dataset.cat;S.cat.has(k)?S.cat.delete(k):S.cat.add(k);rerender(`[data-cat="${k}"]`);const nh=$$('#contenido .linea-tiempo > li').length;$('#anuncio').textContent=`${nh} hitos visibles de ${Hitos.hitos.length}.`;return}
  if(b.dataset.copiar){const el=$('#'+b.dataset.copiar);const txt=el.value!==undefined?el.value:el.innerText;navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado ✓'},()=>{b.textContent='Copia manual: selecciona el texto'});return}
  if(b.dataset.editar){const el=$('#'+b.dataset.editar);const ta=document.createElement('textarea');ta.id=el.id;ta.className='texto-gen';ta.setAttribute('aria-label','Edita el texto antes de copiarlo');ta.rows=14;ta.style.width='100%';ta.value=el.innerText;el.replaceWith(ta);ta.focus();return}
  if(b.id==='calcular'){calcularCuenta();return}
@@ -398,7 +415,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(b.id==='ant'&&S.paso>0){location.hash='#p'+(S.paso-1);return}
  if(b.id==='sig'&&S.paso<PASOS.length-1){location.hash='#p'+(S.paso+1);return}
  if(b.classList.contains('btn-indice')){const n=$('#indice');n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);return}
+ if(b.closest('#indice')&&b.getAttribute('href')===location.hash){e.preventDefault();cerrarIndice();enfocarPaso();return}
 });
 document.addEventListener('change',e=>{if(e.target.dataset.punto!==undefined){const i=+e.target.dataset.punto;e.target.checked?S.puntos.add(i):S.puntos.delete(i);render();const c=$(`[data-punto="${i}"]`);c&&c.focus()}});
-addEventListener('hashchange',()=>{leerURL();render();$('#indice').hidden=true;$('#contenido').focus({preventScroll:true});scrollTo(0,0)});
+function cerrarIndice(){$('#indice').hidden=true;$('.btn-indice').setAttribute('aria-expanded','false')}
+function enfocarPaso(){const h=$('#contenido h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}else $('#contenido').focus({preventScroll:true})}
+addEventListener('hashchange',()=>{if(!/^#p\d$/.test(location.hash)){escribirURL();return}leerURL();render();cerrarIndice();scrollTo(0,0);enfocarPaso()});
+/* Saltar al contenido: no cambia de paso, solo mueve el foco */
+document.addEventListener('click',e=>{const a=e.target.closest('a.saltar');if(!a)return;e.preventDefault();$('#contenido').focus()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#indice').hidden){cerrarIndice();$('.btn-indice').focus()}});
+let tRes;addEventListener('resize',()=>{clearTimeout(tRes);tRes=setTimeout(()=>{ajustarScroll();medirCab()},150)});
 Promise.all(['datos','fuentes','hitos','actores','sanciones','cuenta','ria'].map(n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()}))).then(([d,f,h,a,sa,c,ri])=>{D=d;F=f;Hitos=h;Actores=a;Sanciones=sa;Cuenta=c;Ria=ri;if(!S.cat)S.cat=new Set();leerURL();render()}).catch(()=>{$('#contenido').innerHTML='<div class="nd-bloque">No se pudieron cargar los datos. Prueba a recargar la página.</div>'});
