@@ -1,5 +1,5 @@
 'use strict';
-/* Prototipo v1.1 Contra-Archivo. Todas las cifras salen de data/datos.json + data/fuentes.json. */
+/* Prototipo v1.3 Contra-Archivo. Todas las cifras salen de data/datos.json + data/fuentes.json. */
 const S={afp:'nose',fondo:'nose',nivel:'historia',rol:'',corte:'2026-06',paso:0,cat:null};
 let D,F,Hitos,Actores,Sanciones,Cuenta,Ria,notas=[];
 const PASOS=[['p0','¿Por qué te importa?'],['p1','Qué pasó'],['p2','Tu cuenta'],['p3','Quién está al otro lado'],['p4','Quién decide y quién es dueño'],['p5','Hitos'],['p6','Sanciones y causas'],['p7','Lo que no sabemos'],['p8','Qué puedes hacer'],['p9','Método']];
@@ -8,6 +8,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fdate=s=>{if(!s)return 'NO DATO';const p=s.split('-');return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:(p.length===2?`${p[1]}-${p[0]}`:s)};
 function num(r){return r&&!r.nd&&F[r.id]&&F[r.id].cifra!==''?parseFloat(F[r.id].cifra):null}
 function fmt(id){const f=F[id];const v=parseFloat(f.cifra);const dec=(f.cifra.split('.')[1]||'').length;return v.toLocaleString('es-CL',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+const gtxt=g=>g==='[D]'?'documento público [D]':g==='[D-sec.]'?'vía prensa o agregador [D-sec.]':(g||'').startsWith('[I')?'inferencia o cálculo [I]':'NO DATO';
 function gcls(g){return g==='[D]'?'g-D':g==='[D-sec.]'?'g-Dsec':(g||'').startsWith('[I')?'g-I':'g-ND'}
 /* Cifra con nota al pie: el número abre el panel de fuente */
 function C(r,o={}){
@@ -16,10 +17,10 @@ function C(r,o={}){
     return `<span class="cifra g-ND ${o.big?'grande':''}">NO DATO<button class="nota" data-n="${n-1}" aria-label="Por qué no hay dato, nota ${n}">${n}</button></span>`;}
   const f=F[r.id];const n=notas.push({id:r.id});
   const u=o.u!==undefined?o.u:(f.unidad==='US$ MM'?' US$ MM':f.unidad.startsWith('%')?' %':'');
-  return `<span class="cifra ${gcls(f.grado)} ${o.big?'grande':''}">${o.pre||''}${fmt(r.id)}${u}<button class="nota" data-n="${n-1}" aria-label="Fuente de la cifra, nota ${n}">${n}</button></span>`;
+  return `<span class="cifra ${gcls(f.grado)} ${o.big?'grande':''}">${o.pre||''}${fmt(r.id)}${u}<span class="sr"> (grado: ${gtxt(f.grado)})</span><button class="nota" data-n="${n-1}" aria-label="Fuente de la cifra, nota ${n}">${n}</button></span>`;
 }
 /* Hecho sin número (norma, causa, vínculo): marca ✓ con el borde de su grado y nota al pie */
-function H(id){const f=F[id];if(!f||f.estado!=='ok')return C({id,nd:true});const n=notas.push({id});return `<span class="cifra ${gcls(f.grado)}" title="${esc(f.grado)}">✓<button class="nota" data-n="${n-1}" aria-label="Fuente del hecho, nota ${n}">${n}</button></span>`}
+function H(id){const f=F[id];if(!f||f.estado!=='ok')return C({id,nd:true});const n=notas.push({id});return `<span class="cifra ${gcls(f.grado)}" title="${esc(f.grado)}">✓<span class="sr"> hecho con fuente (grado: ${gtxt(f.grado)})</span><button class="nota" data-n="${n-1}" aria-label="Fuente del hecho, nota ${n}">${n}</button></span>`}
 function lineaFuente(){
   const src=[...new Set(notas.filter(x=>!x.nd).map(x=>F[x.id].fuente.split(';')[0].split(',').slice(0,2).join(',')))];
   const nd=notas.filter(x=>x.nd).length;
@@ -64,7 +65,9 @@ function sankey(list){
 }
 function tablaBancos(list,cap){return `<table><caption>${esc(cap)}</caption><thead><tr><th scope="col">Contraparte</th><th scope="col" class="num">US$ MM</th></tr></thead><tbody>${list.map(x=>`<tr><th scope="row">${esc(nombreBanco(x.b))}</th><td class="num">${C(x.r,{u:''})}</td></tr>`).join('')}</tbody></table>`}
 V.p1=()=>{const ext=bancosAfp('ext');
- return `<p class="lead">El fondo <strong>tenía</strong> contratos swap de tasas con bancos — los cinco tipos de fondo, no solo el C. «Tenía», no «le salieron»: son posiciones que el fondo mantiene. Un número negativo es valorización de mercado en contra del fondo a esa fecha, no una pérdida ya realizada.</p>
+ return `<p class="lead">El fondo <strong>tenía</strong> contratos swap de tasas con bancos — los cinco tipos de fondo, no solo el C.</p>
+ <p class="lead">«Tenía», no «le salieron»: son posiciones que el fondo mantiene.</p>
+ <p class="lead">Un número negativo es valorización de mercado en contra del fondo a esa fecha, no una pérdida ya realizada.</p>
  ${chips('corte',[['2026-05','Corte 29-05-2026'],['2026-06','Corte 30-06-2026']],S.corte)}
  <div class="dos-col"><div>
  <div class="tarjeta"><div class="etq">${esc(afpNombre())} · ${S.fondo==='nose'?'todos los fondos':'fondo '+S.fondo.toUpperCase()} · swaps extranjeros de tasas · ${corteTxt(S.corte)}</div>${C(fondoRef(),{big:true})}</div>
@@ -76,12 +79,15 @@ V.p1=()=>{const ext=bancosAfp('ext');
  <details><summary>Ver como tabla (resumen)</summary>${tablaBancos(ext.slice(0,5),'Las 5 posiciones más en contra')}</details>
  </div></div>`};
 V._oldp2=()=>{const nac=bancosAfp('nac');const s30=D.bancos_0930;
- return `<p class="lead">Al otro lado de cada swap hay un banco. «A favor del banco» no es lo mismo que «ganancia del banco»: suele cubrirse con otra operación [I].</p>
+ return `<p class="lead">Al otro lado de cada swap hay un banco.</p>
+ <p class="lead">«A favor del banco» no es lo mismo que «ganancia del banco»: suele cubrirse con otra operación [I].</p>
  <div class="tarjeta"><h2>¿Quién estuvo al otro lado?</h2>
  <p>Swaps de tasas de los fondos («operación cuestionada»), valorización por contraparte, sistema, 30-09-2026:</p>
- <p>Bancos extranjeros: ${C({id:'cnn-20260930-ext-total'})} · Bancos nacionales: ${C({id:'cnn-20260930-nac-total'})}</p>
+ <p>Bancos extranjeros: ${C({id:'cnn-20260930-ext-total'})}</p>
+ <p>Bancos nacionales: ${C({id:'cnn-20260930-nac-total'})}</p>
  <p>Pérdida ya realizada al 05-11-2026, según la SP: ${C({id:'sis-20261105-realizada'})}. La prensa la redondea en US$ 7.000 MM ${H('lt-20261117-titular')}.</p>
- <p class="nota-i">Lectura de Fundación SOL [I]: esos US$ 7.000 MM se pagaron a bancos nacionales e internacionales como garantías y llamados de margen, y los bancos los «ganaron» ${H('sol-reel-20261120')}. Es una interpretación, no un dato: un llamado de margen es una garantía, y el resultado de cada banco depende de cómo cerró cada contrato.</p>
+ <p class="nota-i">Lectura de Fundación SOL [I]: esos US$ 7.000 MM se pagaron a bancos nacionales e internacionales como garantías y llamados de margen, y los bancos los «ganaron» ${H('sol-reel-20261120')}. </p>
+ <p class="nota-i">Es una interpretación, no un dato: un llamado de margen es una garantía, y el resultado de cada banco depende de cómo cerró cada contrato.</p>
  <p>Monto pagado a cada banco: ${C({nd:true,id:'monto-por-banco'})}</p></div>
  <h2>Bancos nacionales · ${esc(afpNombre())} · 30-06-2026</h2>${tablaBancos(nac,'Swaps nacionales de tasas por contraparte, 30-06-2026')}
  <div class="solo-datos"><h2>Sistema por banco · 30-09-2026</h2><p>Sin desglose por AFP. Datos SP publicados por prensa.</p>
@@ -105,14 +111,16 @@ function red(){
 }
 V._oldp3=()=>{const R=D.red;const nm=id=>R.nodos.find(n=>n.id===id).nombre;
  const vis=R.aristas.filter(e=>S.filtros.has(e.tipo)&&(S.afp==='nose'||e.de===S.afp||e.a===S.afp||e.tipo==='fondos'));
- return `<p class="lead">Quién es dueño de quién: dueños → AFP → bancos. <strong>Solo instituciones</strong> en esta versión. Un vínculo es un hecho; leerlo como conflicto de interés estructural es una lectura [I], no un rótulo legal.</p>
+ return `<p class="lead">Quién es dueño de quién: dueños → AFP → bancos.</p>
+ <p><strong>Solo instituciones</strong> en esta versión.</p>
+ <p>Un vínculo es un hecho; leerlo como conflicto de interés estructural es una lectura [I], no un rótulo legal.</p>
  <div class="chips" role="group" aria-label="Tipo de vínculo">${Object.entries(TIPOS).map(([k,t])=>`<button class="chip" data-filtro="${k}" aria-pressed="${S.filtros.has(k)}">${t}</button>`).join('')}</div>
  ${red()}
  <div class="leyenda"><span><i style="border-top:3px solid #111"></i>[D] documento</span><span><i style="border-top:3px dashed #111"></i>[D-sec.] o [I]</span><span><i style="border-top:3px solid #c9a400"></i>fondos accionistas</span></div>
  <table><caption>Vínculos ${S.afp==='nose'?'':'de '+esc(afpNombre())} (tabla equivalente a la red)</caption><thead><tr><th>De</th><th>A</th><th>Tipo</th><th class="num">%</th></tr></thead><tbody>${vis.map(e=>`<tr><td>${esc(nm(e.de))}</td><td>${esc(nm(e.a))}</td><td>${TIPOS[e.tipo]}</td><td class="num">${F[e.ref.id]&&F[e.ref.id].cifra===''?H(e.ref.id):C(e.ref,{u:''})}</td></tr>`).join('')}</tbody></table>
  <div class="nd-bloque">Cadenas sin fuente completa: ${R.vacios.map(r=>C(r)).join(' ')} (Principal hacia arriba; vigencia 2026 de la cadena Generali).</div>
  <div class="solo-datos"><h2>Los fondos como accionistas de sus contrapartes · 30-06-2026</h2><table><caption>% del capital del banco en manos de los fondos</caption><thead><tr><th>Banco</th><th class="num">Total</th>${D.afps.map(a=>`<th class="num">${a.nombre}</th>`).join('')}</tr></thead><tbody>${D.tenencia_0630.map(t=>`<tr><th scope="row">${esc(t.banco)}</th><td class="num">${C(t.total,{u:''})}</td>${D.afps.map(a=>`<td class="num">${C(t.afp[a.id],{u:''})}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
-S.cat=new Set(['norma','alerta','causa']);
+S.cat=new Set(['norma','alerta','causa','cifra','sancion']);
 V._oldp4=()=>{const L=D.cronologia.filter(h=>S.cat.has(h.cat));
  return `<p class="lead">Cómo se abrió la puerta y cuándo sonaron las alertas.</p>
  <div class="chips" role="group" aria-label="Filtrar hitos">${[['norma','Normas'],['alerta','Alertas'],['causa','Causas y oficios']].map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat.has(k)}">${t}</button>`).join('')}</div>
@@ -136,7 +144,7 @@ V._oldp6=()=>{const tr=textoReclamo();
  ${S.rol==='periodista'||S.rol==='parlamentario'?`<p>Para tu rol: <a href="#p7">solicitud Ley 20.285 y causas</a> · <a href="#p8">descarga de datos</a>.</p>`:''}
  <h2>Reclamo guiado · ${esc(afpNombre())}${S.fondo!=='nose'?' · Fondo '+S.fondo.toUpperCase():''}</h2>
  ${tr?`<div class="tarjeta"><div class="etq">Cifra que usa tu texto</div>${C(tr.r)}</div>
- <div class="texto-gen" id="txt" tabindex="0" aria-label="Texto generado">${esc(tr.t).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')}</div>
+ <div class="texto-gen" id="txt" tabindex="0" role="region" aria-label="Texto generado del reclamo">${esc(tr.t).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')}</div>
  <div class="acciones"><button class="btn-prim" data-copiar="txt">Copiar texto</button><button data-editar="txt">Editar antes de copiar</button></div>
  <p class="solo-datos">Sin «perdí plata»: la cifra es valorización de mercado, con fecha y fuente. Si no hay cifra para tu fondo, el texto pide el dato en vez de afirmarlo.</p>`
  :`<div class="nd-bloque">Elige tu AFP y tu fondo en el <a href="#p0">paso 0</a> para armar el texto.</div>`}
@@ -151,7 +159,7 @@ V._oldp7=()=>{const sel=PUNTOS.filter((_,i)=>S.puntos.has(i));const t=`A: Superi
  const causas=D.cronologia.filter(h=>h.cat==='causa');
  return `<h2>Pide los datos que faltan (Ley 20.285)</h2>
  <fieldset><legend>Marca lo que quieres pedir</legend>${PUNTOS.map((p,i)=>`<label style="display:flex;gap:8px;min-height:44px;align-items:center"><input type="checkbox" data-punto="${i}" ${S.puntos.has(i)?'checked':''}> ${esc(p)}</label>`).join('')}</fieldset>
- <div class="texto-gen" id="txt20285" tabindex="0">${esc(t)}</div>
+ <div class="texto-gen" id="txt20285" tabindex="0" role="region" aria-label="Texto de la solicitud por Ley 20.285">${esc(t)}</div>
  <div class="acciones"><button class="btn-prim" data-copiar="txt20285">Copiar solicitud</button><a class="btn" href="https://www.spensiones.cl/transparencia/solicitud_informacion.html" target="_blank" rel="noopener noreferrer">Transparencia SP ↗</a></div>
  <div class="tarjeta">Plazo de respuesta: ${C(D.plazos.l20285,{u:' días hábiles'})} (+ prórroga). Sin respuesta o negada: ${C(D.plazos.amparo,{u:' días hábiles'})} para el amparo ante el Consejo para la Transparencia.</div>
  <div class="aviso">No es anónima: la ley pide nombre y dirección del solicitante.</div>
@@ -351,23 +359,40 @@ function calcularCuenta(){
 /* ---------- motor ---------- */
 function leerURL(){const q=new URLSearchParams(location.search);['afp','fondo','nivel','rol'].forEach(k=>{if(q.get(k))S[k]=q.get(k)});const m=location.hash.match(/^#p(\d)/);S.paso=m?+m[1]:0}
 function escribirURL(){const q=new URLSearchParams();['afp','fondo','nivel','rol'].forEach(k=>{if(S[k]&&S[k]!=='nose'&&!(k==='nivel'&&S[k]==='historia'))q.set(k,S[k])});history.replaceState(null,'','?'+q.toString()+'#p'+S.paso)}
+function leyendaGrados(){return `<aside class="leyenda-grados" aria-labelledby="lg-t"><h2 id="lg-t" class="lg-t">Cómo leer las cifras</h2><ul>
+ <li><span class="cifra g-D">[D]</span> Documento público. Borde sólido grueso.</li>
+ <li><span class="cifra g-Dsec">[D-sec.]</span> Vía prensa o agregador que cita la fuente. Borde fino.</li>
+ <li><span class="cifra g-I">[I]</span> Inferencia o cálculo. Borde punteado.</li>
+ <li><span class="cifra g-ND">NO DATO</span> No es público o no está verificado. Fondo rayado. Nunca es cero.</li></ul>
+ <p>Toca el número pequeño junto a cada cifra para ver la fuente.</p></aside>`}
+/* Accesibilidad tras cada render: tablas con scope, zonas con scroll navegables por teclado */
+function mejorarA11y(){
+ const c=$('#contenido');
+ $$('thead th:not([scope])',c).forEach(th=>th.setAttribute('scope','col'));
+ $$('tbody th:not([scope])',c).forEach(th=>th.setAttribute('scope','row'));
+ $$('table',c).forEach((t,i)=>{if(t.parentElement.classList.contains('tabla-scroll'))return;const w=document.createElement('div');w.className='tabla-scroll'+(t.classList.contains('solo-datos')?' solo-datos':'');w.tabIndex=0;w.setAttribute('role','region');const cap=t.querySelector('caption');w.setAttribute('aria-label','Tabla: '+(cap?cap.textContent.trim():'datos')+'. Se puede desplazar.');t.classList.remove('solo-datos');t.classList.remove('tabla-ria');t.parentNode.insertBefore(w,t);w.appendChild(t)});
+ $$('.red-wrap',c).forEach(r=>{r.tabIndex=0;r.setAttribute('role','region');r.setAttribute('aria-label','Diagrama de propiedad. Se puede desplazar.')});
+}
 function render(){
  notas=[];const [id,t]=PASOS[S.paso];document.body.dataset.nivel=S.nivel;
- $('#contenido').innerHTML=`<section class="paso anim" aria-labelledby="h-${id}"><div class="paso-n">Paso ${S.paso} de ${PASOS.length-1}</div><h1 id="h-${id}">${esc(t)}</h1>${V[id]()}${lineaFuente()}</section>`;
+ $('#contenido').innerHTML=`<section class="paso anim" aria-labelledby="h-${id}"><div class="paso-n">Paso ${S.paso} de ${PASOS.length-1}</div><h1 id="h-${id}">${esc(t)}</h1>${V[id]()}${leyendaGrados()}${lineaFuente()}</section>`;
+ mejorarA11y();
  $('#estado-afp').textContent=`${afpNombre()} · ${S.fondo==='nose'?'fondo: no sé':'Fondo '+S.fondo.toUpperCase()}`;
- $$('.nivel button').forEach(b=>b.setAttribute('aria-checked',b.dataset.nivel===S.nivel));
+ $$('.nivel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nivel===S.nivel));
+ if(S.anunciado!==S.paso){S.anunciado=S.paso;$('#anuncio').textContent=`Paso ${S.paso} de ${PASOS.length-1}: ${t}`;}
  $('#indice').innerHTML=PASOS.map(([p,tt],i)=>`<a href="#${p}" ${i===S.paso?'aria-current="step"':''}>${i} · ${esc(tt)}</a>`).join('');
  $('#ant').disabled=S.paso===0;$('#sig').disabled=S.paso===PASOS.length-1;document.title=`${t} · Sigue tu pensión (prototipo)`;escribirURL();
 }
+function rerender(sel){render();const el=$(sel);el&&el.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
  if(b.classList.contains('nota')){abrirNota(+b.dataset.n);return}
- if(b.dataset.set){S[b.dataset.set]=b.dataset.v;render();return}
+ if(b.dataset.set){S[b.dataset.set]=b.dataset.v;rerender(`[data-set="${b.dataset.set}"][data-v="${b.dataset.v}"]`);return}
  if(b.dataset.nivel){S.nivel=b.dataset.nivel;render();return}
  if(b.dataset.ir){location.hash='#p'+b.dataset.ir;return}
- if(b.dataset.filtro){const k=b.dataset.filtro;S.filtros.has(k)?S.filtros.delete(k):S.filtros.add(k);render();return}
- if(b.dataset.cat){const k=b.dataset.cat;S.cat.has(k)?S.cat.delete(k):S.cat.add(k);render();return}
+ if(b.dataset.filtro){const k=b.dataset.filtro;S.filtros.has(k)?S.filtros.delete(k):S.filtros.add(k);rerender(`[data-filtro="${k}"]`);return}
+ if(b.dataset.cat){const k=b.dataset.cat;S.cat.has(k)?S.cat.delete(k):S.cat.add(k);rerender(`[data-cat="${k}"]`);return}
  if(b.dataset.copiar){const el=$('#'+b.dataset.copiar);const txt=el.value!==undefined?el.value:el.innerText;navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado ✓'},()=>{b.textContent='Copia manual: selecciona el texto'});return}
- if(b.dataset.editar){const el=$('#'+b.dataset.editar);const ta=document.createElement('textarea');ta.id=el.id;ta.className='texto-gen';ta.rows=14;ta.style.width='100%';ta.value=el.innerText;el.replaceWith(ta);ta.focus();return}
+ if(b.dataset.editar){const el=$('#'+b.dataset.editar);const ta=document.createElement('textarea');ta.id=el.id;ta.className='texto-gen';ta.setAttribute('aria-label','Edita el texto antes de copiarlo');ta.rows=14;ta.style.width='100%';ta.value=el.innerText;el.replaceWith(ta);ta.focus();return}
  if(b.id==='calcular'){calcularCuenta();return}
  if(b.id==='bajar-csv'){const cols=['id','cifra','unidad','descripcion','fecha','fuente','url','grado','estado','verificacion'];const csv=[cols.join(',')].concat(Object.values(F).map(r=>cols.map(c=>'"'+String(r[c]||'').replace(/"/g,'""')+'"').join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tabla-fuentes-contra-archivo.csv';a.click();return}
  if(b.id==='ant'&&S.paso>0){location.hash='#p'+(S.paso-1);return}

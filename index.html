@@ -4,38 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Sigue tu pensión · Contra-Archivo (prototipo v1.1)</title>
+<title>Sigue tu pensión · Contra-Archivo (prototipo v1.3)</title>
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<div class="aviso-proto" role="note">Prototipo v1.1 · no revisado aún por abogado</div>
 <header class="cab">
+  <p class="aviso-proto">Prototipo v1.3 · no revisado aún por abogado</p>
   <div class="cab-fila">
     <a class="marca" href="#p0">Sigue tu pensión</a>
-    <button class="btn-indice" aria-expanded="false" aria-controls="indice">☰ Índice</button>
+    <button type="button" class="btn-indice" aria-expanded="false" aria-controls="indice">☰ Índice</button>
   </div>
   <nav id="indice" class="indice" hidden aria-label="Pasos"></nav>
   <div class="cab-fila cab-estado">
-    <span id="estado-afp" aria-live="polite"></span>
-    <div class="nivel" role="radiogroup" aria-label="Nivel de detalle">
-      <button role="radio" data-nivel="historia">Historia</button>
-      <button role="radio" data-nivel="datos">Datos</button>
-      <button role="radio" data-nivel="fuentes">Fuentes</button>
+    <p id="estado-afp" class="estado-afp"></p>
+    <div class="nivel" role="group" aria-label="Nivel de detalle">
+      <button type="button" data-nivel="historia" aria-pressed="true">Historia</button>
+      <button type="button" data-nivel="datos" aria-pressed="false">Datos</button>
+      <button type="button" data-nivel="fuentes" aria-pressed="false">Fuentes</button>
     </div>
   </div>
 </header>
 <main id="contenido" tabindex="-1"></main>
+<p id="anuncio" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
 <footer class="pie">
-  <p class="aviso-legal"><strong>Esto no es asesoría financiera, previsional ni legal.</strong> No recomendamos AFP ni fondo. Las cifras son del fondo de tu AFP, no de tu cuenta.</p>
+  <p class="aviso-legal"><strong>Esto no es asesoría financiera, previsional ni legal.</strong><br>No recomendamos AFP ni fondo.<br>Las cifras son del fondo de tu AFP, no de tu cuenta.</p>
   <nav class="pie-nav" aria-label="Navegación de pasos">
-    <button id="ant">← Atrás</button>
+    <button type="button" id="ant">← Atrás</button>
     <a href="#p9">¿Cómo lo sabemos?</a>
-    <button id="sig">Siguiente →</button>
+    <button type="button" id="sig">Siguiente →</button>
   </nav>
 </footer>
 <dialog id="panel-fuente" aria-labelledby="pf-titulo">
-  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar el panel de fuente">✕</button></form>
   <h2 id="pf-titulo">Fuente</h2>
   <dl id="pf-cuerpo"></dl>
 </dialog>

@@ -1,6 +1,6 @@
 # Sigue tu pensión
 
-Prototipo v1.1 del Contra-Archivo: una lectura pública de las carteras de las AFP, a partir de datos de la Superintendencia de Pensiones, con fuente, fecha y grado a la vista.
+Prototipo v1.3 del Contra-Archivo: una lectura pública de las carteras de las AFP, a partir de datos de la Superintendencia de Pensiones, con fuente, fecha y grado a la vista.
 
 Esta versión incluye hitos, sanciones, un paso «Tu cuenta» (estimación en el navegador, sin guardar ni enviar) y fichas de instituciones y de personas con cargo público o corporativo verificable. **Solo se publica el nombre, el cargo y la fuente.** No hay RUT ni otros datos personales.
 

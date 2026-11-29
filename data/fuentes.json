@@ -4551,13 +4551,13 @@
     "id": "cro-2026-camara17",
     "cifra": "",
     "unidad": "",
-    "descripcion": "17-11-2026: sesión de la Cámara; la SP informa la pérdida al 05-11",
+    "descripcion": "17-11-2026: sesión de la Comisión de Personas Mayores y Discapacidad de la Cámara; la SP informa la pérdida al 05-11",
     "fecha": "2026-11-17",
     "fuente": "Cámara",
     "url": "https://www.camara.cl/verDoc.aspx?prmID=37721&prmTipo=DOCUMENTO_COMISIONDOCUMENTO",
     "grado": "[D]",
     "estado": "ok",
-    "verificacion": "URL de la fuente citada."
+    "verificacion": "URL de la fuente citada. Comisión verificada el 28-11-2026 en la portada de la presentación de la SP y en el acta de la sesión N.º 24 (camara.cl, verDoc prmID=285969). También lo dicen La Tercera (17-11) y el audio del reel de Fundación SOL."
   },
   "cro-2026-plazo-led": {
     "id": "cro-2026-plazo-led",
